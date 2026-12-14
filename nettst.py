@@ -160,6 +160,61 @@ def sendfile_handler(args,parser):
     sys.exit(0)
     return
 
+def udp_server(bindaddr):
+    usock = socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
+    usock.bind(bindaddr)
+    logging.info('bind [%s]'%(repr(bindaddr)))
+
+    while True:
+        data,caddr = usock.recvfrom(1500)
+        logging.info('read %s'%(repr(data)))
+        usock.sendto(data,caddr)
+
+def udpsvr_handler(args,parser):
+    set_logging(args)
+    bindaddr = ('',9090)
+    if len(args.subnargs) > 0:
+        bindstr = args.subnargs[0]
+        sarr = re.split(':',bindstr)
+        logging.info('sarr %s'%(sarr))
+        bindaddr = (sarr[0],int(sarr[1]))
+    while True:
+        try:
+            udp_server(bindaddr)
+        except:
+            logging.error('%s'%(traceback.format_exc()))
+    sys.exit(0)
+    return
+
+
+def udpcli_handler(args,parser):
+    set_logging(args)
+    saddr = ('127.0.0.1',9090)
+    if len(args.subnargs) > 0:
+        sstr = args.subnargs[0]
+        sarr = re.split(':',sstr)
+        saddr = (sarr[0],int(sarr[1]))
+    usock = socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
+    while True:
+        sys.stdout.write('>')
+        sys.stdout.flush()
+        ins = sys.stdin.readline()
+        inb = ins
+        if sys.version[0] == '3':
+            inb = ins.encode('utf-8')
+        logging.info('will send %s'%(repr(saddr)))
+        usock.sendto(inb,saddr)
+        inb, raddr = usock.recvfrom(1500)
+        ins = inb
+        if sys.version[0] == '3':
+            ins = inb.decode('utf-8')
+        sys.stdout.write('%s'%(ins))
+        sys.stdout.flush()
+
+
+    sys.exit(0)
+
+
 def main():
     commandline_fmt='''
     {
@@ -174,6 +229,12 @@ def main():
         },
         "sendfile<sendfile_handler>##connstr file to send file to remote##" :  {
             "$" : 2
+        },
+        "udpsvr<udpsvr_handler>##[ip:port] to bind default :9090##" : {
+            "$" : "?"
+        },
+        "udpcli<udpcli_handler>##[ip:port] to send for ip port##" : {
+            "$" : 1
         }
     }
     '''
