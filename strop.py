@@ -122,6 +122,13 @@ def dump_ints(intarr,fmt=''):
     return s
 
 
+def ints_to_bytes(inval):
+    outb = b''
+    idx = 0
+    while idx < len(inval):
+        outb += struct.pack('B',inval[idx])
+        idx += 1
+    return outb
 
 def sort_and_uniq(sarr):
     retsarr = []
