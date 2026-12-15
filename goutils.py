@@ -49,10 +49,12 @@ def gobytes_handler(args,parser):
 		if m is not None and len(m) > 0:
 			for c in m:
 				if len(c) >= 2:
-					if len(c) == 0:
-						inval.append(int(c[1],10))
+					if len(c[0]) == 0:
+						v = int(c[1],10)
 					else:
-						inval.append(int(c[1],16))
+						v = int(c[1],16)
+					inval.append(v)
+
 	outs = ''
 	idx = 0
 	lasti = 0
